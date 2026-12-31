@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국 생활 — 韩国生活模拟器</title>
+<style>
+:root{--ink:#20352e;--green:#168c70;--mint:#dff3eb;--cream:#fff8e9;--pink:#f7dce8;--gold:#f3c85c;--muted:#73817b}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f1;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1080px;margin:auto;min-height:100vh;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 20px;gap:12px}
+.brand{font-weight:900;font-size:22px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:1px}
+.pill{background:white;border-radius:30px;padding:9px 14px;font-size:13px;box-shadow:0 3px 12px #24392d0c}
+.hero{background:linear-gradient(120deg,#dff3eb,#fff0d8);border-radius:28px;padding:24px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;overflow:hidden}
+h1{font-size:clamp(28px,5vw,46px);margin:8px 0 10px;line-height:1.15}.hero p{color:#52675e;line-height:1.7;margin:0 0 18px}
+.primary{background:var(--ink);color:white;padding:13px 20px;border-radius:15px;font-weight:750}.secondary{background:white;color:var(--ink);padding:12px 17px;border-radius:14px;font-weight:700}
+.scene-art{min-height:205px;border-radius:22px;background:#fff9ed;position:relative;display:flex;align-items:center;justify-content:center;font-size:76px;box-shadow:inset 0 0 0 1px #fff}
+.store-sign{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#168c70;color:white;padding:7px 20px;border-radius:10px;font-weight:900;font-size:19px;white-space:nowrap}
+.shelf{position:absolute;bottom:25px;left:10%;right:10%;height:75px;border:8px solid #b7794c;border-top-width:7px;border-radius:8px;background:repeating-linear-gradient(90deg,#f6b8c9 0 24px,#fff 24px 30px,#a8d9c7 30px 54px,#fff 54px 60px);box-shadow:0 8px 0 #e4d4bb}
+.cat{position:absolute;bottom:90px;right:14%;font-size:42px}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin:28px 2px 12px}.section-title h2{margin:0;font-size:20px}.section-title span{font-size:12px;color:var(--muted)}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.place{background:white;border-radius:20px;padding:17px;text-align:left;min-height:125px;box-shadow:0 4px 18px #24392d09;transition:.18s}
+.place:hover{transform:translateY(-3px);box-shadow:0 9px 22px #24392d16}.place .emoji{font-size:31px}.place b{display:block;margin-top:8px}.place small{color:var(--muted)}
+.place.active{outline:2px solid var(--green);background:#f0faf5}
+.panel{display:none;margin-top:18px;background:white;border-radius:24px;padding:22px;box-shadow:0 5px 24px #24392d0b}
+.panel.show{display:block}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.panel-head h2{margin:0}.close{background:#f1f4f1;border-radius:50%;width:36px;height:36px;font-size:20px}
+.progress{height:7px;background:#edf1ed;border-radius:20px;margin:18px 0;overflow:hidden}.bar{height:100%;background:var(--green);width:11%;transition:.25s}
+.step-label{font-size:12px;color:var(--green);font-weight:800;letter-spacing:.5px}
+.dialogue{background:var(--cream);border-radius:18px;padding:18px;margin:12px 0}
+.speaker{font-size:12px;color:#8b7652;font-weight:800}.korean{font-size:25px;font-weight:850;margin:8px 0}.translation{color:#64736c;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mini{background:#eef7f2;border-radius:12px;padding:10px 13px;color:#226b56;font-weight:700}
+.answer{display:flex;gap:8px;margin-top:14px}.answer input{min-width:0;flex:1;border:1.5px solid #dce5df;border-radius:13px;padding:13px;outline:none}.answer input:focus{border-color:var(--green)}
+.feedback{min-height:24px;margin:12px 0;color:#28785d;font-weight:700;font-size:14px}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.info{background:#f6f8f5;padding:15px;border-radius:16px}.info b{display:block;margin-bottom:5px}.info p{margin:0;color:#617068;font-size:13px;line-height:1.5}
+.review-card{background:#fff3f7;border-radius:18px;padding:16px;margin-top:16px}.review-card button{background:white;border-radius:10px;padding:8px 12px;margin:8px 6px 0 0}
+footer{text-align:center;color:#91a099;font-size:11px;padding:28px 0 12px}
+@media(max-width:650px){.app{padding:12px}.hero{grid-template-columns:1fr;padding:20px}.scene-art{min-height:160px}.map{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.answer{flex-direction:column}.answer button{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">한국 생활 <small>KOREAN LIFE SIMULATOR · DEMO 01</small></div><div class="pill" id="stats">⭐ 已掌握 0 · 📚 待复习 0</div></header>
+<section class="hero">
+ <div><div class="pill">🌿 从生活场景开始学韩语</div><h1>今天，去韩国<br>便利店逛逛吧。</h1><p>先听懂对方在说什么，再自己开口回答。不是只选正确答案，而是练习真正会用到的表达。</p><button class="primary" onclick="openLesson()">进入便利店 →</button></div>
+ <div class="scene-art"><div class="store-sign">편의점 · 24시</div><div class="cat">🐈</div><div class="shelf"></div><div style="position:absolute;bottom:105px;font-size:38px">🍙 🥤 🍜</div></div>
+</section>
+<div class="section-title"><h2>探索韩国小镇</h2><span>目前开放 1 个完整体验场景</span></div>
+<div class="map">
+ <button class="place active" onclick="openLesson()"><span class="emoji">🏪</span><b>便利店 편의점</b><small>买饭团 · 结账 · 加热</small></button>
+ <button class="place" onclick="locked('餐厅')"><span class="emoji">🍜</span><b>餐厅 식당</b><small>即将开放</small></button>
+ <button class="place" onclick="locked('咖啡厅')"><span class="emoji">☕</span><b>咖啡厅 카페</b><small>即将开放</small></button>
+ <button class="place" onclick="locked('地铁站')"><span class="emoji">🚇</span><b>地铁站 지하철역</b><small>即将开放</small></button>
+ <button class="place" onclick="locked('机场')"><span class="emoji">✈️</span><b>机场 공항</b><small>即将开放</small></button>
+ <button class="place" onclick="locked('酒店')"><span class="emoji">🏨</span><b>酒店 호텔</b><small>即将开放</small></button>
+</div>
+<section class="panel" id="lesson">
+ <div class="panel-head"><div><div class="step-label" id="stepLabel">STEP 01 · 入店</div><h2>便利店：和店员打招呼</h2></div><button class="close" onclick="closeLesson()">×</button></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="dialogue"><div class="speaker" id="speaker">店员 · 점원</div><div class="korean" id="line">어서 오세요.</div><div class="translation" id="meaning" style="display:none">欢迎光临。</div></div>
+ <div class="actions"><button class="mini" onclick="speak()">🔊 听韩语</button><button class="mini" onclick="toggleMeaning()">中文释义</button><button class="mini" onclick="showHint()">💡 给我提示</button></div>
+ <div style="font-weight:750;margin-top:16px">轮到你回答了</div><div class="hint" id="question">店员向你打招呼，你会怎么回应？试着用韩语说出来。</div>
+ <div class="answer"><input id="reply" placeholder="在这里输入韩语……" autocomplete="off"><button class="primary" onclick="checkAnswer()">提交回答</button></div>
+ <div class="feedback" id="feedback"></div><div class="hint" id="hint"></div>
+ <div class="actions"><button class="secondary" onclick="nextStep()">跳过 / 下一步 →</button><button class="secondary" onclick="resetLesson()">重新开始</button></div>
+ <div class="two"><div class="info"><b>🗣️ 这一句怎么用</b><p id="usage">进店时店员通常会说“어서 오세요”。顾客可以自然地回应“안녕하세요”。</p></div><div class="info"><b>📌 本关重点</b><p id="vocab">어서 오세요：欢迎光临<br>안녕하세요：你好</p></div></div>
+ <div class="review-card"><b>学习记录</b><div class="hint" id="record">答对的表达会记录在本机浏览器中，之后可以复习。</div><button onclick="showReview()">查看我的复习卡片</button><div id="reviewArea"></div></div>
+</section>
+<footer>这是一个可运行的体验原型 · 学习记录保存在当前浏览器设备，不会自动云端同步</footer>
+</div>
+<script>
+const steps=[
+{tag:"01 · 入店",title:"和店员打招呼",speaker:"店员 · 점원",line:"어서 오세요.",meaning:"欢迎光临。",question:"店员向你打招呼，你会怎么回应？",answers:["안녕하세요","네 안녕하세요"],hint:"可以说“你好”：안녕하세요。",usage:"进店时店员通常会说“어서 오세요”。顾客可以自然地回应“안녕하세요”。",vocab:"어서 오세요：欢迎光临<br>안녕하세요：你好"},
+{tag:"02 · 找饭团",title:"询问饭团在哪里",speaker:"你 · 손님",line:"삼각김밥 어디 있어요?",meaning:"三角饭团在哪里？",question:"你想问店员三角饭团在哪里。请自己组织句子。",answers:["삼각김밥 어디 있어요","삼각김밥 어디에 있어요","삼각김밥 어디 있어요?"],hint:"三角饭团 = 삼각김밥；在哪里 = 어디 있어요?",usage:"어디 있어요? 是日常询问物品位置的自然说法。",vocab:"삼각김밥：三角饭团<br>어디：哪里"},
+{tag:"03 · 询价",title:"询问商品价格",speaker:"你 · 손님",line:"이거 얼마예요?",meaning:"这个多少钱？",question:"你拿起一个饭团，询问价格。",answers:["이거 얼마예요","이건 얼마예요","이거 얼마예요?"],hint:"这个 = 이거；多少钱 = 얼마예요?",usage:"이거 얼마예요? 是非常常用的购物表达。",vocab:"이거：这个（口语）<br>얼마예요?：多少钱？"},
+{tag:"04 · 购买",title:"告诉店员你要这个",speaker:"你 · 손님",line:"이거 주세요.",meaning:"请给我这个。",question:"你决定买这个饭团，告诉店员。",answers:["이거 주세요","이것 주세요","이거 주세요."],hint:"주세요 表示“请给我……”。",usage:"指着商品说 이거 주세요. 简单自然，购物时很实用。",vocab:"이거：这个<br>주세요：请给我"},
+{tag:"05 · 加热",title:"请店员帮忙加热",speaker:"你 · 손님",line:"데워 주세요.",meaning:"请帮我加热。",question:"你想把饭团加热，怎么说？",answers:["데워 주세요","데워주세요"],hint:"加热 = 데우다；请帮我…… = -아/어 주세요。",usage:"데워 주세요. 可以用来请求店员帮忙加热食物。",vocab:"데우다：加热<br>데워 주세요：请帮我加热"},
+{tag:"06 · 结账",title:"确认金额",speaker:"店员 · 점원",line:"삼천 원입니다.",meaning:"一共三千韩元。",question:"你听到价格后，可以简单回应“好的”。",answers:["네","네 감사합니다","알겠습니다"],hint:"最简单自然的回应是 네。",usage:"네 是日常对话中常见的肯定回应。",vocab:"삼천 원：三千韩元<br>네：好的 / 是"},
+{tag:"07 · 袋子",title:"需要购物袋",speaker:"店员 · 점원",line:"봉투 필요하세요?",meaning:"需要购物袋吗？",question:"你需要一个袋子，请说出来。",answers:["봉투 주세요","네 봉투 주세요"],hint:"购物袋 = 봉투；请给我 = 주세요。",usage:"봉투 주세요. 可以直接表达需要购物袋。",vocab:"봉투：袋子<br>필요하세요?：需要吗？（敬语）"},
+{tag:"08 · 付款",title:"用银行卡付款",speaker:"店员 · 점원",line:"카드로 하시겠어요?",meaning:"您要用卡支付吗？",question:"你想用银行卡付款，可以怎么回答？",answers:["네 카드로 할게요","카드로 할게요","네 카드요"],hint:"카드로 = 用卡；할게요 = 我就…… / 我来……。",usage:"카드로 할게요. 表示“我用卡支付”。",vocab:"카드：卡<br>-로：用……方式"},
+{tag:"09 · 告别",title:"和店员说再见",speaker:"店员 · 점원",line:"감사합니다. 안녕히 가세요.",meaning:"谢谢。慢走。",question:"你准备离开便利店，怎么回应？",answers:["감사합니다","네 감사합니다","안녕히 계세요"],hint:"对留在店里的人说：안녕히 계세요。也可以说 감사합니다。",usage:"离开时对店员说 감사합니다 很自然；更完整的告别是 안녕히 계세요。",vocab:"감사합니다：谢谢<br>안녕히 계세요：再见（对方留下时）"}
+];
+let idx=0,passed=JSON.parse(localStorage.getItem("kl_passed")||"[]"),wrong=JSON.parse(localStorage.getItem("kl_wrong")||"[]");
+function openLesson(){document.getElementById('lesson').classList.add('show');render();document.getElementById('lesson').scrollIntoView({behavior:'smooth',block:'start'})}
+function closeLesson(){document.getElementById('lesson').classList.remove('show')}
+function locked(n){alert(n+'场景正在规划中。当前先把便利店完整学会吧！')}
+function render(){let s=steps[idx];document.getElementById('stepLabel').textContent='STEP '+s.tag;document.querySelector('#lesson h2').textContent='便利店：'+s.title;document.getElementById('speaker').textContent=s.speaker;document.getElementById('line').textContent=s.line;document.getElementById('meaning').textContent=s.meaning;document.getElementById('meaning').style.display='none';document.getElementById('question').textContent=s.question;document.getElementById('usage').textContent=s.usage;document.getElementById('vocab').innerHTML=s.vocab;document.getElementById('reply').value='';document.getElementById('feedback').textContent='';document.getElementById('hint').textContent='';document.getElementById('bar').style.width=((idx+1)/steps.length*100)+'%';updateStats()}
+function speak(){let u=new SpeechSynthesisUtterance(steps[idx].line);u.lang='ko-KR';u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function toggleMeaning(){let e=document.getElementById('meaning');e.style.display=e.style.display==='none'?'block':'none'}
+function showHint(){document.getElementById('hint').textContent=steps[idx].hint}
+function norm(s){return s.toLowerCase().replace(/[ ?!.。？！,]/g,'').replace(/\s+/g,'').trim()}
+function checkAnswer(){let val=document.getElementById('reply').value.trim(),s=steps[idx];if(!val){document.getElementById('feedback').textContent='先试着输入一句韩语吧。';return}let ok=s.answers.some(a=>norm(a)===norm(val));if(ok){document.getElementById('feedback').textContent='很好！回答正确，已经加入你的掌握记录。';if(!passed.includes(idx)){passed.push(idx);localStorage.setItem('kl_passed',JSON.stringify(passed))}wrong=wrong.filter(x=>x!==idx);localStorage.setItem('kl_wrong',JSON.stringify(wrong));}else{document.getElementById('feedback').textContent='这次和参考表达不太一样。看看提示，或听一遍后再试试。';if(!wrong.includes(idx)){wrong.push(idx);localStorage.setItem('kl_wrong',JSON.stringify(wrong))}}updateStats()}
+function nextStep(){idx=(idx+1)%steps.length;render()}
+function resetLesson(){idx=0;render()}
+function updateStats(){document.getElementById('stats').textContent='⭐ 已掌握 '+passed.length+' / 9 · 📚 待复习 '+wrong.length}
+function showReview(){let arr=[...new Set([...wrong,...passed])];let box=document.getElementById('reviewArea');if(!arr.length){box.innerHTML='<p class="hint">还没有记录。完成几道练习后，这里会出现复习内容。</p>';return}box.innerHTML=arr.map(i=>'<p><b>'+steps[i].line+'</b><br><span class="hint">'+steps[i].meaning+'</span></p>').join('')}
+updateStats();
+</script>
+</body></html>
